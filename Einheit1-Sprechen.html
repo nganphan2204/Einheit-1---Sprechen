@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hörverstehen Training - Vollständiger Text</title>
+    <style>
+        :root {
+            --bg-chat: #e5ddd5;
+            --bubble-left: #ffffff;
+            --bubble-right: #dcf8c6;
+            --accent-color: #075e54;
+            --text-color: #262626;
+            --vn-color: #d9534f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        #chat-window {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            background-color: var(--bg-chat);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .msg-container {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            max-width: 85%;
+        }
+
+        .msg-left { align-self: flex-start; }
+        .msg-right { align-self: flex-end; }
+
+        .bubble {
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            line-height: 1.5;
+            cursor: pointer;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .msg-left .bubble { background-color: var(--bubble-left); border-top-left-radius: 0; }
+        .msg-right .bubble { background-color: var(--bubble-right); border-top-right-radius: 0; }
+
+        .speaker-name {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 2px;
+            color: #555;
+        }
+
+        .translation {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            color: var(--vn-color);
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .translation.visible { display: block; }
+
+        .section-header {
+            align-self: center;
+            background-color: #fff3cd;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin: 20px 0;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        .controls {
+            padding: 20px;
+            background: white;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #btn-next { background-color: #25d366; color: white; }
+        #btn-next:hover { background-color: #1ebea5; }
+        #btn-reset { background-color: #edeff1; color: #333; }
+
+        @media (max-width: 600px) {
+            .msg-container { max-width: 95%; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <strong>Deutsch Interaktiv: Transcript Chat</strong>
+</header>
+
+<div id="chat-window">
+    </div>
+
+<div class="controls">
+    <button id="btn-reset" onclick="resetChat()">Neu starten</button>
+    <button id="btn-next" onclick="renderNext()">Nächste Nachricht</button>
+</div>
+
+<script>
+    const data = [
+        { type: 'section', text: 'Teil 1' },
+        { speaker: 'A', side: 'left', de: "Du hast doch sicher von dem Rockfestival gehört, das hier Ende des Monats stattfindet. Ich würde mir gerne einige Konzerte anhören.", vi: "Chắc hẳn bạn đã nghe nói về lễ hội nhạc rock diễn ra vào cuối tháng này rồi. Tôi muốn đi nghe một vài buổi hòa nhạc." },
+        { speaker: 'B', side: 'right', de: "Natürlich habe ich davon gehört. Ich bin Rockfan und möchte auch auf jeden Fall hingehen. Ich habe mich aber noch nicht genau informiert, welche Gruppen eigentlich auftreten. Weißt du vielleicht, wo man ein Programm bekommen kann und an welchen Tagen es genau stattfindet?", vi: "Tất nhiên là tôi nghe rồi. Tôi là fan nhạc rock và chắc chắn muốn đi. Nhưng tôi chưa tìm hiểu kỹ xem nhóm nào biểu diễn. Bạn có biết lấy chương trình ở đâu và chính xác là diễn ra vào ngày nào không?" },
+        { speaker: 'A', side: 'left', de: "Ich graube, das Festival geht vom 28. bis zum 30. Juli. Wenn ich mich richtig erinnere, treten unter anderem zwei deutsche Gruppen und eine aus den USA auf.Aber das können wir ganz genau erfahren, wenn wir im Internet nachschauen.", vi: "Tôi nghĩ lễ hội kéo dài từ 28 đến 30 tháng 7. Nếu tôi nhớ không lầm thì có hai nhóm nhạc Đức và một nhóm từ Mỹ biểu diễn. Nhưng chúng ta có thể biết chính xác nếu tra cứu trên mạng." },
+        { speaker: 'B', side: 'right', de: "Ja, gut. Ich kann aber nur am 30. Juli, das ist Sonntag.", vi: "Vâng, tốt. Nhưng tôi chỉ đi được vào ngày 30 tháng 7, đó là Chủ nhật." },
+        { speaker: 'A', side: 'left', de: "Macht nichts, dann gehen wir eben nur an einem Tag.", vi: "Không sao, vậy chúng ta cứ đi một ngày thôi." },
+        { speaker: 'B', side: 'right', de: "Was meinst du, sollen wir auch die anderen aus dem Kurs und vielleicht auch noch Freunde fragen, ob sie auch mitwollen?", vi: "Bạn nghĩ sao, chúng ta có nên hỏi những người khác trong lớp và có lẽ cả bạn bè xem họ có muốn đi cùng không?" },
+        { speaker: 'A', side: 'left', de: "Ja, warum nicht? Fragen können wir ja mal! Und wer besorgt die Tickets?", vi: "Ừ, tại sao không? Cứ hỏi thử xem! Thế ai sẽ lo vụ vé?" },
+        { speaker: 'B', side: 'right', de: "Damit müssen wir noch warten, bis wir wissen, wie viele Leute tatsächlich mitkommen. Ich denke, ich kann das online erledigen, sonst gehe ich in den großen CD-Laden im Zentrum und kaufe sie dort.", vi: "Việc đó phải đợi đến khi biết chính xác có bao nhiêu người đi cùng. Tôi nghĩ tôi có thể đặt online, nếu không tôi sẽ ra cửa hàng đĩa CD lớn ở trung tâm để mua." },
+        { speaker: 'A', side: 'left', de: "Prima. Und wie kommen wir zu dem Konzert? Ich meine, es findet ja in dem Stadion außerhalb der Stadt statt und da können wir nicht einfach zu Fuß hingehen.", vi: "Tuyệt. Thế chúng ta đến buổi hòa nhạc bằng cách nào? Ý tôi là, nó diễn ra ở sân vận động ngoại ô thành phố và chúng ta không thể đi bộ đến đó được." },
+        { speaker: 'B', side: 'right', de: "Stimmt. Am besten, wir fahren mit dem Auto.", vi: "Đúng vậy. Tốt nhất là chúng ta đi bằng ô tô." },
+        { speaker: 'A', side: 'left', de: "Nein, das ist keine gute Idee. Bestimmt kommen furchtbar viele Leute mit dem Wagen und wir finden sicher keinen Parkplatz.", vi: "Không, đó không phải ý hay đâu. Chắc chắn sẽ có cực kỳ nhiều người đi xe đến và chúng ta chắc chắn sẽ không tìm được chỗ đậu xe." },
+        { speaker: 'B', side: 'right', de: "Aber mit dem Bus können wir auch nicht fahren.", vi: "Nhưng chúng ta cũng không thể đi xe buýt." },
+        { speaker: 'A', side: 'left', de: "Warum nicht?", vi: "Tại sao không?" },
+        { speaker: 'B', side: 'right', de: "Weil die Busse nicht mehr fahren, wenn die Konzerte länger als bis halb elf dauern.", vi: "Vì xe buýt không còn chạy nữa nếu buổi hòa nhạc kéo dài quá 10 giờ rưỡi." },
+        { speaker: 'A', side: 'left', de: "Ach so. Dann nehmen wir für die Hinfahrt den Bus und zurück fahren wir mit dem Taxi.", vi: "À ra thế. Vậy lượt đi chúng ta đi xe buýt còn lượt về đi taxi." },
+        { speaker: 'B', side: 'right', de: "ln Ordnung, so machen wir es.", vi: "Được rồi, cứ thế mà làm nhé." },
+
+        { type: 'section', text: 'Teil 2 und 3 - Kandidat A' },
+        { speaker: 'A', side: 'left', de: "Es ist oft die Rede davon, die gedruckten Bücher voll durch elektronische Mittel zu ersetzen. ln meiner Präsentation werde ich zunächst über meine persönliche Erfahrung dazu sprechen. Dann werde ich mich auf die Rolle des digitalen Unterrichts in meiner Heimat beziehen und auch über Vor- und Nachteile der elektronischen Mittel sprechen.", vi: "Người ta thường nói về việc thay thế hoàn toàn sách in bằng các phương tiện điện tử. Trong bài thuyết trình, đầu tiên tôi sẽ nói về trải nghiệm cá nhân. Sau đó là vai trò của dạy học kỹ thuật số tại quê hương tôi và các ưu nhược điểm." },
+        { speaker: 'A', side: 'left', de: "Ich habe selbst einen Laptop, in dem ich alles speichere, was ich lerne, so dass ich wertvolle Zeit spare, wenn ich eine Information suche.", vi: "Tôi có một chiếc máy tính xách tay lưu trữ mọi thứ tôi học, giúp tôi tiết kiệm thời gian quý báu khi tìm kiếm thông tin." },
+        { speaker: 'A', side: 'left', de: "ln meiner Heimat benutzen viele Schüler in privaten Schulen einen Laptop. Doch an öffentlichen Schulen wird er noch nicht eingesetzt, weil so etwas mit sehr hohen Kosten verbunden ist.", vi: "Ở quê tôi, học sinh trường tư dùng laptop nhiều. Nhưng trường công thì chưa vì chi phí rất cao." },
+        { speaker: 'A', side: 'left', de: "ln einigen Privatschulen wird schon für manche fächer ein Laptop verwendet, vor allem dort, wo die notwendige Software vorhanden ist. Damit wird vermieden, dass die Schüler eine große Menge an Büchern und Heften mit zur Schule nehmen müssen. Es ist also eine große Erleichterung für die Schüler. Der ganze Lernstoff ist im Tablet und man kann ihn jederzeit abrufen und zum Lernen verwenden. Das finde ich toll.", vi: "Một số trường tư dùng laptop cho vài môn học, giúp học sinh không phải mang nhiều sách vở. Toàn bộ tài liệu trong máy tính bảng có thể mở ra học bất cứ lúc nào. Tôi thấy điều đó rất tuyệt." },
+        { speaker: 'A', side: 'left', de: "Ein Nachteil des digitalen Unterrichts ist meiner Meinung nach, dass die Schüler schreibfaul werden und den Wert der Bücher unterschätzen. Ich bin aber sicher, dass die elektronischen Medien mehr Möglichkeiten bieten als die Bücher.", vi: "Một nhược điểm là học sinh lười viết và xem nhẹ giá trị sách. Nhưng tôi tin phương tiện điện tử mang lại nhiều cơ hội hơn sách vở." },
+        { speaker: 'A', side: 'left', de: "Ich hoffe, dass ich Ihnen ein klares Bild zum Thema digitaler Unterricht bieten konnte und bedanke mich für Ihre Aufmerksamkeit!", vi: "Tôi hy vọng đã mang đến cái nhìn rõ nét về chủ đề này và cảm ơn sự chú ý của mọi người!" },
+        { speaker: 'B', side: 'right', de: "Ich bin auch der Ansicht, das die elektronischen Medien die Rolle der Bücher im Unterricht teilweise bereits übernommen haben. Wichtig wäre auf jeden Fall, dass der digitale Unterricht und vor allem die lnformationsfiut aus dem Internet eingeschränkt wird. Das Internet ist eine wichtige lnformationsquelle, aber man darf es im Unterricht auch nicht übertreiben.", vi: "Tôi cũng cho rằng phương tiện điện tử đã phần nào thay thế sách. Nhưng quan trọng là phải kiểm soát luồng thông tin từ internet, không nên quá lạm dụng trong dạy học." },
+        { speaker: 'A', side: 'left', de: "Das denke ich auch.", vi: "Tôi cũng nghĩ vậy." },
+        { speaker: 'B', side: 'right', de: "Ich fand Ihren Vortrag sehr interessant und habe keine weiteren Fragen.", vi: "Tôi thấy bài nói rất thú vị và không còn câu hỏi nào." },
+
+        { type: 'section', text: 'Kandidat B' },
+        { speaker: 'B', side: 'right', de: "Die sozialen Netzwerke sind der große Trend und werden von immer mehr Menschen genutzt. Das ist das Thema meiner Präsentation. Ich möchte zu Beginn etwas über meine Erfahrungen damit erzählen, dann möchte ich etwas zu der Rolle der Netzwerke in meinem Heimatland sagen und abschließend werde ich näher auf deren Vor- und Nachteile eingehen.", vi: "Mạng xã hội là xu hướng lớn. Tôi sẽ nói về trải nghiệm cá nhân, vai trò của nó ở quê hương tôi và các ưu nhược điểm." },
+        { speaker: 'B', side: 'right', de: "Ich persönlich finde diese Netzwerke sehr praktisch. lch habe auch einen Facebook-Account. Die Anmeldung war ganz einfach und kostenlos. Ich habe dadurch viele Leute mit gleichen Ansichten kennen gelernt, neue Freunde gefunden, und das auf der ganzen Welt.", vi: "Tôi thấy nó rất tiện. Tôi có Facebook, đăng ký dễ và miễn phí. Nhờ đó tôi quen được nhiều người cùng sở thích trên toàn thế giới." },
+        { speaker: 'B', side: 'right', de: "ln meiner Heimat sind die Sozialen Netzwerke in den letzten Jahren immer beliebter geworden. Man erfahrt mittlerweile oft mehr über seine Freunde über Facebock als am Telefon. Sogar Senioren zeigen großes Interesse dafür.", vi: "Ở quê tôi, mạng xã hội ngày càng phổ biến. Người ta biết về bạn bè qua Facebook nhiều hơn điện thoại. Ngay cả người già cũng quan tâm." },
+        { speaker: 'B', side: 'right', de: "Der Vorteil der Sozialen Netzwerke ist, dass wir Kontakte zu Menschen haben können, die sonst in unserem Alltag unmöglich wären. Der Nachteil ist aber, dass zu viele Informationen über unser Privatleben veröffentlicht und zum Teil missbraucht werden.", vi: "Ưu điểm là kết nối được với những người khó gặp trong đời thường. Nhược điểm là thông tin riêng tư dễ bị công khai và lạm dụng." },
+        { speaker: 'B', side: 'right', de: "Man sollte also mit seinen persönlichen Daten sehr vorsichtig umgehen und sich gut über die Gefahren informieren, die es beim Gebrauch der Sozialen Medien gibt. Ganz aus dem Netz auszusteigen ist nämlich keine Lösung, vor allem für die jungen Leute. Vielen Dank für Ihre Aufmerksamkeit!", vi: "Cần cẩn trọng với dữ liệu cá nhân. Rời bỏ mạng hoàn toàn không phải cách, nhất là với giới trẻ. Cảm ơn sự chú ý của bạn!" },
+        { speaker: 'A', side: 'left', de: "Die sozialen Netzwerke werden weiterhin bestehen. Sie stehen im Mittelpunkt für jeden jungen Menschen und entwickeln sich immer weiter. Sogar Firmen haben mittlerweile einen Facebock-Account neben ihrer normalen Homepage. Ich habe aber eine Frage: Wie genau werden persönliche Daten missbraucht?", vi: "Mạng xã hội sẽ tiếp tục tồn tại và phát triển. Ngay cả các công ty cũng dùng Facebook. Tôi có câu hỏi: Dữ liệu cá nhân bị lạm dụng như thế nào?" },
+        { speaker: 'B', side: 'right', de: "Wenn man zum Beispiel persönliche Daten wie Texte oder Fotos ins Netz stellt, können diese auf andere verdächtigte Webseiten übertragen werden. Dort können sie gefälscht werden und für alle möglichen Zwecke verwendet werden. Das kann einem unter Umständen sehr schaden.", vi: "Ví dụ khi đưa ảnh/văn bản lên mạng, chúng có thể bị chuyển sang web nghi vấn, bị làm giả và dùng cho mục đích xấu, gây hại cho bạn." },
+        { speaker: 'A', side: 'left', de: "Ich verstehe! Sonst habe ich keine Fragen. Mit Ihrem Vortrag haben Sie das Thema sehr gut behandelt.", vi: "Tôi hiểu rồi! Tôi không còn câu hỏi nào. Bạn đã xử lý chủ đề rất tốt." },
+        { speaker: 'B', side: 'right', de: "Vielen Dank!", vi: "Cảm ơn rất nhiều!" }
+    ];
+
+    let current = 0;
+    const chatWindow = document.getElementById('chat-window');
+
+    function renderNext() {
+        if (current >= data.length) return;
+
+        const item = data[current];
+        const element = document.createElement('div');
+
+        if (item.type === 'section') {
+            element.className = 'section-header';
+            element.innerText = item.text;
+        } else {
+            element.className = `msg-container msg-${item.side}`;
+            element.innerHTML = `
+                <div class="speaker-name">Kandidat ${item.speaker}</div>
+                <div class="bubble" onclick="toggleTranslation(this)">
+                    <div class="text-de">${item.de}</div>
+                    <div class="translation">${item.vi}</div>
+                </div>
+            `;
+        }
+
+        chatWindow.appendChild(element);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        current++;
+
+        if (current === data.length) {
+            document.getElementById('btn-next').disabled = true;
+            document.getElementById('btn-next').innerText = "Beendet";
+        }
+    }
+
+    function toggleTranslation(el) {
+        const trans = el.querySelector('.translation');
+        trans.classList.toggle('visible');
+    }
+
+    function resetChat() {
+        chatWindow.innerHTML = '';
+        current = 0;
+        document.getElementById('btn-next').disabled = false;
+        document.getElementById('btn-next').innerText = "Nächste Nachricht";
+    }
+</script>
+
+</body>
+</html>
